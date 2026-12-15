@@ -6,11 +6,11 @@ replace github.com/go-pkgz/auth => ../
 
 require (
 	github.com/go-chi/chi/v5 v5.0.10
-	github.com/go-oauth2/oauth2/v4 v4.5.2
+	github.com/go-oauth2/oauth2/v4 v4.5.4
 	github.com/go-pkgz/auth v1.22.0
 	github.com/go-pkgz/lgr v0.11.1
 	github.com/go-pkgz/rest v1.17.0
-	github.com/golang-jwt/jwt v3.2.2+incompatible
+	github.com/golang-jwt/jwt/v5 v5.3.0
 	golang.org/x/oauth2 v0.13.0
 )
 
@@ -20,7 +20,7 @@ require (
 	github.com/MicahParks/keyfunc v1.1.0 // indirect
 	github.com/dghubble/oauth1 v0.7.2 // indirect
 	github.com/go-pkgz/repeater v1.1.3 // indirect
-	github.com/golang-jwt/jwt/v4 v4.4.1 // indirect
+	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang/protobuf v1.5.3 // indirect
 	github.com/golang/snappy v0.0.4 // indirect
 	github.com/google/uuid v1.3.1 // indirect
