@@ -2,8 +2,6 @@ package middleware
 
 import (
 	"fmt"
-	"github.com/go-pkgz/auth/provider"
-	"github.com/golang-jwt/jwt"
 	"io"
 	"log"
 	"net/http"
@@ -13,6 +11,9 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/go-pkgz/auth/provider"
+	"github.com/golang-jwt/jwt/v4"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
