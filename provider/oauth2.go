@@ -4,17 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/MicahParks/keyfunc"
-	"github.com/pkg/errors"
 	"io"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/MicahParks/keyfunc"
+	"github.com/pkg/errors"
+
 	"github.com/go-pkgz/rest"
-	"github.com/golang-jwt/jwt"
-	jwtv4 "github.com/golang-jwt/jwt/v4"
+	"github.com/golang-jwt/jwt/v4"
 	"golang.org/x/oauth2"
 
 	"github.com/go-pkgz/auth/logger"
@@ -474,16 +474,7 @@ func (p *Oauth2Handler) tryInitJWKSKeyfunc() error {
 		return err
 	}
 
-	p.keyfunc = func(t *jwt.Token) (interface{}, error) {
-		// only to pass kid across, to manage jwt v3 vs v4 compatibility
-		v4token := jwtv4.Token{
-			Header: map[string]interface{}{
-				"kid": t.Header["kid"],
-			},
-		}
-
-		return kf.Keyfunc(&v4token)
-	}
+	p.keyfunc = kf.Keyfunc
 
 	return nil
 }

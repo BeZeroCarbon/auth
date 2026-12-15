@@ -1,6 +1,7 @@
 package token
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -8,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -612,6 +613,70 @@ func TestParseWithAud(t *testing.T) {
 
 	claims, err = j.Parse(testJwtNonAudSign)
 	assert.EqualError(t, err, "can't parse token: signature is invalid")
+}
+
+func TestJWT_ParseSigningMethodAndTimes(t *testing.T) {
+	j := NewService(Opts{SecretReader: SecretFunc(mockKeyStore)})
+	secret, err := mockKeyStore("")
+	require.NoError(t, err)
+	sign := func(method jwt.SigningMethod, claims Claims) string {
+		s, e := jwt.NewWithClaims(method, claims).SignedString([]byte(secret))
+		require.NoError(t, e)
+		return s
+	}
+	now := time.Now()
+
+	for _, m := range []jwt.SigningMethod{jwt.SigningMethodHS256, jwt.SigningMethodHS384, jwt.SigningMethodHS512} {
+		_, err = j.Parse(sign(m, Claims{StandardClaims: jwt.StandardClaims{Audience: "test_sys", ExpiresAt: now.Add(time.Hour).Unix()}}))
+		assert.NoError(t, err, m.Alg())
+	}
+
+	noneToken := jwt.NewWithClaims(jwt.SigningMethodNone, Claims{})
+	noneStr, err := noneToken.SignedString(jwt.UnsafeAllowNoneSignatureType)
+	require.NoError(t, err)
+	_, err = j.Parse(noneStr)
+	assert.EqualError(t, err, "can't parse token: unexpected signing method: none")
+
+	_, err = j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{IssuedAt: now.Add(time.Hour).Unix()}}))
+	assert.Error(t, err, "iat in the future rejected")
+
+	_, err = j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{NotBefore: now.Add(time.Hour).Unix()}}))
+	assert.EqualError(t, err, "token is not valid yet")
+
+	claims, err := j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{ExpiresAt: now.Add(-time.Hour).Unix()}}))
+	assert.NoError(t, err, "expired tokens still parse")
+	assert.True(t, j.IsExpired(claims))
+}
+
+func TestJWT_ParseAudIssRejected(t *testing.T) {
+	j := NewService(Opts{
+		SecretReader:   SecretFunc(mockKeyStore),
+		AudienceReader: AudienceFunc(func() ([]string, error) { return []string{"allowed"}, nil }),
+	})
+	tkn, err := j.Token(Claims{StandardClaims: jwt.StandardClaims{Audience: "allowed"}})
+	require.NoError(t, err)
+	_, err = j.Parse(tkn)
+	assert.NoError(t, err)
+
+	other := NewService(Opts{
+		SecretReader:   SecretFunc(mockKeyStore),
+		AudienceReader: AudienceFunc(func() ([]string, error) { return []string{"other"}, nil }),
+	})
+	_, err = other.Parse(tkn)
+	assert.EqualError(t, err, `aud rejected: aud "allowed" not allowed`)
+}
+
+func TestClaims_WireFormat(t *testing.T) {
+	b, err := json.Marshal(Claims{StandardClaims: jwt.StandardClaims{
+		Audience: "test_sys", Issuer: "iss", Id: "id", ExpiresAt: 2789191822, NotBefore: 1526884222, IssuedAt: 1526884000}})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"aud":"test_sys","exp":2789191822,"jti":"id","iat":1526884000,"iss":"iss","nbf":1526884222}`, string(b))
+
+	var c Claims
+	require.NoError(t, json.Unmarshal([]byte(`{"aud":"test_sys","exp":2789191822,"nbf":1526884222}`), &c))
+	assert.Equal(t, "test_sys", c.Audience)
+	assert.Equal(t, int64(2789191822), c.ExpiresAt)
+	assert.Error(t, json.Unmarshal([]byte(`{"aud":["a","b"]}`), &c))
 }
 
 var testClaims = Claims{

@@ -3,8 +3,6 @@ package auth
 import (
 	"context"
 	"encoding/json"
-	"github.com/golang-jwt/jwt"
-	"golang.org/x/oauth2"
 	"io"
 	"net"
 	"net/http"
@@ -16,6 +14,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/golang-jwt/jwt/v4"
+	"golang.org/x/oauth2"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
