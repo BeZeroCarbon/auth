@@ -56,6 +56,9 @@ run:
 
 issues:
   exclude-rules:
+    - text: "SA1019: jwt.StandardClaims is deprecated"
+      linters:
+        - staticcheck
     - text: "should have a package comment, unless it's in another file for this package"
       linters:
         - golint
