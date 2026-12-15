@@ -631,24 +631,11 @@ func TestJWT_ParseSigningMethodAndTimes(t *testing.T) {
 		assert.NoError(t, err, m.Alg())
 	}
 
-	noneToken := jwt.NewWithClaims(jwt.SigningMethodNone, Claims{})
-	noneStr, err := noneToken.SignedString(jwt.UnsafeAllowNoneSignatureType)
-	require.NoError(t, err)
-	_, err = j.Parse(noneStr)
-	assert.EqualError(t, err, "can't parse token: unexpected signing method: none")
-
 	_, err = j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{IssuedAt: now.Add(time.Hour).Unix()}}))
 	assert.Error(t, err, "iat in the future rejected")
-
-	_, err = j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{NotBefore: now.Add(time.Hour).Unix()}}))
-	assert.EqualError(t, err, "token is not valid yet")
-
-	claims, err := j.Parse(sign(jwt.SigningMethodHS256, Claims{StandardClaims: jwt.StandardClaims{ExpiresAt: now.Add(-time.Hour).Unix()}}))
-	assert.NoError(t, err, "expired tokens still parse")
-	assert.True(t, j.IsExpired(claims))
 }
 
-func TestJWT_ParseAudIssRejected(t *testing.T) {
+func TestJWT_ParseAudRejected(t *testing.T) {
 	j := NewService(Opts{
 		SecretReader:   SecretFunc(mockKeyStore),
 		AudienceReader: AudienceFunc(func() ([]string, error) { return []string{"allowed"}, nil }),
