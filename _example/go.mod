@@ -1,11 +1,11 @@
 module github.com/go-pkgz/auth/_example
 
-go 1.21
+go 1.24
 
 replace github.com/go-pkgz/auth => ../
 
 require (
-	github.com/go-chi/chi/v5 v5.0.10
+	github.com/go-chi/chi/v5 v5.4.0
 	github.com/go-oauth2/oauth2/v4 v4.5.4
 	github.com/go-pkgz/auth v1.22.0
 	github.com/go-pkgz/lgr v0.11.1
